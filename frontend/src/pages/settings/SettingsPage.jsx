@@ -882,25 +882,42 @@ function ThemeMiniPreview({ theme }) {
   const accent = theme.accentColor || "#F59E0B";
   const hBg = theme.headerBg || "#111827";
   const hTxt = theme.headerText || "#FFFFFF";
+  const bodyTxt = theme.bodyText || "#1F2937";
+  const brdColor =
+    theme.borderColor ||
+    (theme.baseTemplate === "modern" ? "#E5E7EB" : "#000000");
+  const brdStyle = theme.borderStyle || "solid";
+  const brdWidth =
+    theme.borderWidth === "thin"
+      ? "0.5px"
+      : theme.borderWidth === "thick"
+        ? "2px"
+        : "1px";
   const isModern = theme.baseTemplate === "modern";
 
   return (
     <div
-      className="w-full rounded-lg overflow-hidden border border-border bg-white text-[#1F2937]"
-      style={{ fontSize: 6 }}
+      className="w-full rounded-lg overflow-hidden bg-white"
+      style={{
+        fontSize: 6,
+        color: bodyTxt,
+        border: `${brdWidth} ${brdStyle} ${brdColor}`,
+      }}
     >
       {/* Header */}
       <div
         className="flex items-center justify-between px-2 py-1.5"
         style={{
           background: isModern ? "#fff" : hBg,
-          borderBottom: isModern ? `2px solid ${accent}` : "none",
+          borderBottom: isModern
+            ? `2px solid ${accent}`
+            : `${brdWidth} ${brdStyle} ${brdColor}`,
         }}
       >
         <div>
           <div
             className="font-bold"
-            style={{ fontSize: 7, color: isModern ? "#111" : hTxt }}
+            style={{ fontSize: 7, color: isModern ? hBg : hTxt }}
           >
             Business Name
           </div>
@@ -912,7 +929,7 @@ function ThemeMiniPreview({ theme }) {
           <div style={{ color: accent, fontWeight: 700, fontSize: 7 }}>
             TAX INVOICE
           </div>
-          <div style={{ color: isModern ? "#111" : hTxt, fontWeight: 700 }}>
+          <div style={{ color: isModern ? hBg : hTxt, fontWeight: 700 }}>
             #INV/001
           </div>
         </div>
@@ -922,29 +939,26 @@ function ThemeMiniPreview({ theme }) {
         className="flex gap-2 px-2 py-1"
         style={{
           background: isModern ? "#F9FAFB" : "#fff",
-          borderBottom: "1px solid #E5E7EB",
+          borderBottom: `${brdWidth} ${brdStyle} ${brdColor}`,
         }}
       >
         <div style={{ flex: 1 }}>
           <div style={{ color: "#9CA3AF" }}>Bill To</div>
-          <div style={{ fontWeight: 600 }}>Customer Name</div>
+          <div style={{ fontWeight: 600, color: bodyTxt }}>Customer Name</div>
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ color: "#9CA3AF" }}>Date</div>
-          <div>01 Jan 2025</div>
+          <div style={{ color: bodyTxt }}>01 Jan 2025</div>
         </div>
       </div>
-      {/* Table header */}
-      <div
-        className="flex px-2 py-0.5"
-        style={{ background: isModern ? "#111827" : accent }}
-      >
+      {/* Table header — matches backend: both modern & traditional use headerBg */}
+      <div className="flex px-2 py-0.5" style={{ background: hBg }}>
         {["Item", "Qty", "Rate", "Total"].map((h) => (
           <div
             key={h}
             style={{
               flex: h === "Item" ? 2 : 1,
-              color: "#fff",
+              color: hTxt,
               fontWeight: 700,
             }}
           >
@@ -960,7 +974,11 @@ function ThemeMiniPreview({ theme }) {
         <div
           key={i}
           className="flex px-2 py-0.5"
-          style={{ background: i % 2 === 1 ? "#FAFAFA" : "#fff" }}
+          style={{
+            background: i % 2 === 1 ? "#FAFAFA" : "#fff",
+            borderBottom: `${brdWidth} ${brdStyle} ${brdColor}`,
+            color: bodyTxt,
+          }}
         >
           {[d, q, r, t].map((v, j) => (
             <div key={j} style={{ flex: j === 0 ? 2 : 1 }}>
@@ -970,11 +988,14 @@ function ThemeMiniPreview({ theme }) {
         </div>
       ))}
       {/* Total bar */}
-      <div
-        className="flex justify-end px-2 py-1 mt-0.5"
-        style={{ background: isModern ? "#111827" : "#F3F4F6" }}
-      >
-        <div style={{ color: accent, fontWeight: 700, fontSize: 8 }}>
+      <div className="flex justify-end px-2 py-1" style={{ background: hBg }}>
+        <div
+          style={{
+            color: isModern ? accent : hTxt,
+            fontWeight: 700,
+            fontSize: 8,
+          }}
+        >
           Total: ₹12,500
         </div>
       </div>

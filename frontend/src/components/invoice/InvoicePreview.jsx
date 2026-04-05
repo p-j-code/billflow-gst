@@ -238,7 +238,7 @@ td{padding:5px 8px;font-size:11px;}td.r{text-align:right;}td.c{text-align:center
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:${T_FONT};font-size:11px;color:${BODY_TXT};background:#fff;padding:8px;}
 table{width:100%;border-collapse:collapse;}td,th{border:${BRD_W} ${BRD_STYLE} ${BRD_COLOR};padding:3px 5px;}
-th{background:#f0f0f0;font-weight:bold;text-align:center;}
+th{background:${HDR_BG};color:${HDR_TXT};font-weight:bold;text-align:center;font-size:10px;padding:4px 3px;border-color:${HDR_BG};}
 .nb td{border:none;}.c{text-align:center;}.r{text-align:right;}.b{font-weight:bold;}
 .header-title{text-align:center;font-size:20px;font-weight:bold;letter-spacing:1px;}
 .gstin{text-align:center;font-size:11px;font-weight:bold;border:${BRD_W} ${BRD_STYLE} ${BRD_COLOR};padding:3px;margin:3px 0;}

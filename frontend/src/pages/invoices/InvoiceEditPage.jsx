@@ -2,8 +2,11 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { selectActiveBusiness } from "@/store/slices/businessSlice";
-import { invoiceApi, hsnApi } from "@/api";
+import { invoiceApi } from "@/api";
 import InvoicePreview from "@/components/invoice/InvoicePreview";
+import LineItemsEditor, {
+  BLANK_ITEM,
+} from "@/components/invoice/LineItemsEditor";
 import { FormField, Input, Select, Spinner } from "@/components/ui";
 import { calcInvoiceTotals, UNITS, GST_RATES } from "@/hooks/useGstCalc";
 import { Plus, Trash2, ArrowLeft, Save, Eye, Layers } from "lucide-react";
@@ -13,73 +16,6 @@ import api from "@/api/client";
 
 const fmt = (n) =>
   Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 });
-const BLANK = {
-  description: "",
-  hsnCode: "",
-  lot: "",
-  qty: 1,
-  unit: "PCS",
-  rate: 0,
-  discountPct: 0,
-  taxablePct: 5,
-};
-
-function HsnPicker({ value, onChange }) {
-  const [q, setQ] = useState(value || "");
-  const [results, setRes] = useState([]);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!q || q.length < 2) {
-      setRes([]);
-      return;
-    }
-    const t = setTimeout(async () => {
-      try {
-        const { data } = await hsnApi.search({ q, limit: 8 });
-        setRes(data.data.codes);
-      } catch {}
-    }, 250);
-    return () => clearTimeout(t);
-  }, [q]);
-  return (
-    <div className="relative">
-      <input
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setOpen(true);
-          onChange(e.target.value, null);
-        }}
-        onFocus={() => setOpen(true)}
-        placeholder="HSN"
-        className="input-field text-xs py-1.5 px-2 font-mono"
-      />
-      {open && results.length > 0 && (
-        <div className="absolute top-full left-0 z-50 w-64 bg-card border border-border rounded-xl shadow-modal mt-1 py-1 max-h-44 overflow-y-auto">
-          {results.map((r) => (
-            <div
-              key={r._id}
-              className="px-3 py-2 hover:bg-surface cursor-pointer"
-              onClick={() => {
-                setQ(r.code);
-                onChange(r.code, r);
-                setOpen(false);
-              }}
-            >
-              <div className="flex justify-between">
-                <span className="font-mono font-bold text-amber-400 text-xs">
-                  {r.code}
-                </span>
-                <span className="text-xs text-success">{r.gstRate}%</span>
-              </div>
-              <p className="text-xs text-muted truncate">{r.description}</p>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function InvoiceEditPage() {
   const { id } = useParams();
@@ -96,7 +32,7 @@ export default function InvoiceEditPage() {
   const [vehicleNo, setVehicleNo] = useState("");
   const [poNumber, setPoNumber] = useState("");
   const [notes, setNotes] = useState("");
-  const [items, setItems] = useState([{ ...BLANK }]);
+  const [items, setItems] = useState([{ ...BLANK_ITEM }]);
   const [taxType, setTaxType] = useState("intra");
   const [theme, setTheme] = useState("traditional");
   const [invDiscPct, setInvDiscPct] = useState(0);
@@ -146,7 +82,7 @@ export default function InvoiceEditPage() {
             rate: i.rate || 0,
             discountPct: i.discountPct || 0,
             taxablePct: i.taxablePct || 0,
-          })) || [{ ...BLANK }],
+          })) || [{ ...BLANK_ITEM }],
         );
       })
       .catch(() => {
@@ -155,11 +91,6 @@ export default function InvoiceEditPage() {
       })
       .finally(() => setLoading(false));
   }, [id]);
-
-  const updateItem = (idx, field, val) =>
-    setItems((prev) =>
-      prev.map((item, i) => (i === idx ? { ...item, [field]: val } : item)),
-    );
 
   const handleSave = async () => {
     if (!items.some((i) => i.description.trim())) {
@@ -363,116 +294,13 @@ export default function InvoiceEditPage() {
 
           {/* Items */}
           <div className="border-b border-border">
-            <div className="flex items-center gap-2 px-4 py-2.5 bg-surface/50">
-              <Layers size={14} className="text-amber-500" />
-              <span className="font-semibold text-sm">Line Items</span>
-              <span className="badge badge-muted">{items.length}</span>
-            </div>
-            <div className="divide-y divide-border">
-              {items.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="grid items-center gap-1 px-3 py-2.5 hover:bg-surface/30 group"
-                  style={{
-                    gridTemplateColumns:
-                      "20px 1fr 70px 60px 44px 50px 60px 44px 50px 64px 24px",
-                  }}
-                >
-                  <span className="text-xs text-muted text-center">
-                    {idx + 1}
-                  </span>
-                  <input
-                    value={item.description}
-                    onChange={(e) =>
-                      updateItem(idx, "description", e.target.value)
-                    }
-                    placeholder="Item description"
-                    className="input-field text-xs py-1.5 px-2"
-                  />
-                  <HsnPicker
-                    value={item.hsnCode}
-                    onChange={(code, hsnData) => {
-                      updateItem(idx, "hsnCode", code);
-                      if (hsnData)
-                        updateItem(idx, "taxablePct", hsnData.gstRate);
-                    }}
-                  />
-                  <input
-                    value={item.lot}
-                    onChange={(e) => updateItem(idx, "lot", e.target.value)}
-                    placeholder="LOT"
-                    className="input-field text-xs py-1.5 px-2 font-mono"
-                  />
-                  <input
-                    type="number"
-                    value={item.qty}
-                    min={0}
-                    onChange={(e) => updateItem(idx, "qty", e.target.value)}
-                    className="input-field text-xs py-1.5 px-1 text-center"
-                  />
-                  <select
-                    value={item.unit}
-                    onChange={(e) => updateItem(idx, "unit", e.target.value)}
-                    className="input-field text-xs py-1.5 px-1"
-                  >
-                    {UNITS.map((u) => (
-                      <option key={u}>{u}</option>
-                    ))}
-                  </select>
-                  <input
-                    type="number"
-                    value={item.rate}
-                    min={0}
-                    onChange={(e) => updateItem(idx, "rate", e.target.value)}
-                    className="input-field text-xs py-1.5 px-2 text-right"
-                  />
-                  <input
-                    type="number"
-                    value={item.discountPct}
-                    min={0}
-                    max={100}
-                    onChange={(e) =>
-                      updateItem(idx, "discountPct", e.target.value)
-                    }
-                    className="input-field text-xs py-1.5 px-1 text-center"
-                  />
-                  <select
-                    value={item.taxablePct}
-                    onChange={(e) =>
-                      updateItem(idx, "taxablePct", Number(e.target.value))
-                    }
-                    className="input-field text-xs py-1.5 px-1"
-                  >
-                    {GST_RATES.map((r) => (
-                      <option key={r} value={r}>
-                        {r}%
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-xs font-bold text-right font-mono text-primary">
-                    ₹
-                    {fmt(
-                      (calcedItems[idx] || item).taxableAmt ||
-                        Number(item.qty) * Number(item.rate),
-                    )}
-                  </p>
-                  <button
-                    onClick={() =>
-                      setItems((p) => p.filter((_, i) => i !== idx))
-                    }
-                    className="text-muted hover:text-danger opacity-0 group-hover:opacity-100 p-0.5 transition-all"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={() => setItems((p) => [...p, { ...BLANK }])}
-              className="w-full flex items-center justify-center gap-2 py-2.5 text-xs text-amber-500 hover:bg-amber-500/5 border-t border-dashed border-border transition-colors"
-            >
-              <Plus size={13} /> Add Line Item
-            </button>
+            <LineItemsEditor
+              items={items}
+              onUpdate={setItems}
+              taxType={taxType}
+              showLot={activeBiz?.invoiceSettings?.showLotBatch !== false}
+              showHsn={activeBiz?.invoiceSettings?.showHsnOnInvoice !== false}
+            />
           </div>
 
           {/* Notes + discount + totals */}

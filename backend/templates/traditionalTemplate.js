@@ -142,7 +142,7 @@ function traditionalTemplate(invoice, business, themeConfig = null) {
       <tr>
         <th style="width:30px;">SR.</th>
         <th>Description</th>
-        ${showHsn ? '<th style="width:55px;">HSN Code</th>' : ""}
+        ${showHsn ? '<th style="width:55px;">HSN</th>' : ""}
         ${showLot ? '<th style="width:45px;">LOT</th>' : ""}
         <th style="width:45px;">Qty</th>
         <th style="width:35px;">Unit</th>
