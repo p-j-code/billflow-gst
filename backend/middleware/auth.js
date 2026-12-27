@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
@@ -44,7 +45,9 @@ const requireBusiness = async (req, res, next) => {
     return res.status(403).json({ success: false, message: 'Access denied to this business.' });
   }
 
-  req.businessId = businessId;
+  // An ObjectId, not a string: find() converts strings by itself, but aggregate() doesn't,
+  // so every total on the dashboard and in the reports came out as 0.
+  req.businessId = new mongoose.Types.ObjectId(String(businessId));
   next();
 };
 

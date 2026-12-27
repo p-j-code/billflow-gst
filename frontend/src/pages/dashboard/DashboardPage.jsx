@@ -40,7 +40,7 @@ function RevenueChart({ monthly }) {
         const pct = (m.revenue / max) * 100;
         const isCurrent = i === currentMonthIdx;
         return (
-          <div key={i} className="flex-1 flex flex-col items-center gap-1 group relative">
+          <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-1 group relative">
             {/* Tooltip */}
             <div className="absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 bg-card border border-border rounded-lg px-2 py-1.5 text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-10 transition-opacity shadow-modal">
               <p className="font-semibold text-primary text-center">{m.month}</p>

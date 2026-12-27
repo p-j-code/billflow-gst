@@ -53,7 +53,10 @@ app.use('/api/public',           publicRoutes);
 app.use('/api/webhooks/razorpay', razorpayRoutes);
 
 // ── Protected ────────────────────────────────────────────────────
-app.use('/api/auth',      authLimiter, authRoutes);
+// The strict limit is for password guessing. /me and /refresh run on every page load, so they
+// only get the general limit above.
+app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
+app.use('/api/auth',      authRoutes);
 app.use('/api/business',  businessRoutes);
 app.use('/api/business',  uploadRoutes);     // /:id/upload-logo, /:id/upload-signature
 app.use('/api/parties',   partyRoutes);
